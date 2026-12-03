@@ -20,7 +20,7 @@ def main():
                     print("[red][ERRO] Não foi possível cadastrar a pessoa[/]")
 
             case "2":  # Listar pessoas
-                if not listar_pessoa():
+                if not listar_pessoas():
                     print("[red][ERRO] Não foi possível mostrar a listagem[/]")
 
             case "3":  # Atualizar pessoa

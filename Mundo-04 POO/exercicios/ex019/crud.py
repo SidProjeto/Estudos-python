@@ -1,6 +1,7 @@
 import sqlite3
 
-from rich import print
+from rich import box, print
+from rich.table import Table
 from sistema import *
 
 nome_banco = 'cadastro.db'
@@ -81,14 +82,110 @@ def cadastrar_pessoa() -> bool:
         print(f'[red][ERRO] Falha no cadastro no banco: {erro}[/]')
         return False
 
-def listar_pessoa() -> bool:
-    pass
+def listar_pessoas(bool: bool = True) -> bool:
+    if bool:
+        menu_listagem()
+    try:
+        with sqlite3.connect(nome_banco) as db:
+            cur = db.cursor()
+            cur.execute('''
+SELECT cod, nome, altura FROM pessoas
+ORDER BY nome;''')
+            primeiro = cur.fetchone()
+            if not primeiro:
+                print('[AVISO] Nenhuma pessoa foi cadastrada até agora.')
+                return True
+            
+            tabela = Table(title='Listagem de Cadastro', header_style='orange_red1', border_style='dodger_blue1', box=box.HEAVY)
+            tabela.add_column('COD')
+            tabela.add_column('NOME')
+            tabela.add_column('ALTURA')
+
+            tabela.add_row(str(primeiro[0]), primeiro[1], f'{primeiro[2]}m')
+            for cod, nome, altura in cur:
+                tabela.add_row(str(cod), nome, f'{altura}m')
+
+            print(tabela)
+            return True
+    except sqlite3.Error as erro:
+        print(f'[ERRO] Falha ao acessar o banco: {erro}')
+        return False
 
 def atualizar_pessoa() -> bool:
     pass
 
 def excluir_pessoa() -> bool:
-    pass
+    menu_exclusao()
+    listar_pessoas(False)
+    entrada_cod = input('Informe o código da pessoa a excluir: ').strip()
+    if not entrada_cod.isdigit():
+        print('[ERRO] Código inválido')
+        return False
+
+    vcod = int(entrada_cod)
+
+    try:
+        with sqlite3.connect(nome_banco) as db:
+            cur = db.cursor()
+            cur.execute('''
+SELECT nome, altura FROM pessoas
+WHERE cod = ?;''',(vcod,))
+            pessoa = cur.fetchone()
+
+            if not pessoa:
+                print(f'[ERRO] Pessoa com código {vcod} não encontrada.')
+                return False
+            
+            vnome, valtura = pessoa
+            print(f'\nEncontrei o registro {vnome} com {valtura:.2f}m de altura.')
+
+            conf = input('Tem certeza que deseja ecxcluir? [S/N]: ').strip().upper()
+            if conf != 'S':
+                print('[AVISO] Exclusão foi cancelada')
+                return True
+
+            cur.execute('''
+DELETE FROM pessoas
+WHERE cod = ?;''', (vcod,))
+            print(f'[AVISO] Acabei de excluir os dados de {vnome}')
+            return True
+
+
+    except sqlite3.Error as erro:
+        print(f'[ERRO] Falha ao excluir: {erro}')
+
 
 def buscar_pessoa_por_nome() -> bool:
-    pass
+    menu_busca()
+    termo = input(f'{color['orange']}Digite o nome (ou parte dele) para buscar: {color['limpo']}').strip()
+
+    if not termo:
+        return False
+
+    try:
+        with sqlite3.connect(nome_banco) as db:
+            cur = db.cursor()
+            cur.execute('''
+SELECT cod, nome, altura FROM pessoas
+WHERE nome LIKE ?
+ORDER BY nome;''', (f'%{termo}%',))
+            primeiro = cur.fetchone()
+            if not primeiro:
+                print("[AVISO] Nenhuma pessoa foi encontrada com 'g'")
+                return True
+            
+            tabela = Table(title=f'Listagem Por Busca: {termo}', header_style='orange_red1', border_style='dodger_blue1', box=box.HEAVY)
+            tabela.add_column('COD')
+            tabela.add_column('NOME')
+            tabela.add_column('ALTURA')
+
+            tabela.add_row(str(primeiro[0]), primeiro[1], f'{primeiro[2]}m')
+            for cod, nome, altura in cur:
+                tabela.add_row(str(cod), nome, f'{altura}m')
+
+            print(tabela)
+            return True
+
+    except sqlite3.Error as erro:
+        print(f'[ERRO] Falha ao buscar no banco: {erro}')
+        return False
