@@ -30,13 +30,13 @@ def menu_cadastro():
 def menu_listagem():
     print(f'''
 [dodger_blue1]{'=' * 30}[/]
-[orange_red1]{'Lista de cadastrados'.center(30)}[/]
+[orange_red1]{'LISTA DE CADASTRADOS'.center(30)}[/]
 [dodger_blue1]{'=' * 30}[/]''')
 
 def menu_busca():
     print(f'''
 [dodger_blue1]{'=' * 30}[/]
-[orange_red1]{'Lista de busca por nome'.center(30)}[/]
+[orange_red1]{'LISTA DE BUSCA POR NOME'.center(30)}[/]
 [dodger_blue1]{'=' * 30}[/]''')
 
 
@@ -44,4 +44,10 @@ def menu_exclusao():
     print(f'''
 [dodger_blue1]{'=' * 30}[/]
 [orange_red1]{'EXCLUSÃO DE PESSOA'.center(30)}[/]
+[dodger_blue1]{'=' * 30}[/]''')
+
+def menu_atualizacao():
+    print(f'''
+[dodger_blue1]{'=' * 30}[/]
+[orange_red1]{'ATUALIZAR DADOS CADASTRAIS'.center(30)}[/]
 [dodger_blue1]{'=' * 30}[/]''')
