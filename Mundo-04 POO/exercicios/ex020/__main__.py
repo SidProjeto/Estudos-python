@@ -12,20 +12,57 @@ class Pessoa(peewee.Model):
         table_name = "tab_pessoa"
 
 
-db.connect()
-db.create_tables([Pessoa])
 
-#Listagem de Pessoas
+try:
+    with db.connection_context():
+        db.create_tables([Pessoa])
+        print('Tabela criada com sucesso!')
+except Exception as e:
+    print(f'Algo deu errado: {e}')
 
-galera = Pessoa.select().order_by(Pessoa.nome)
-# print(galera.sql())
+# Inclusão de Pessoas
+try:
+    with db.connection_context():
+        nova, status = Pessoa.get_or_create(nome="André", bairro="Botafogo")
+        if status:
+            print("Nova pessoa cadastrada com sucesso")
+
+        else:
+            print("Não consegui cadastrar a pessoa")
+
+except Exception as e:
+    print(f'Algo deu errado: {e}')
 
 
-if galera.exists():
-    for p in galera:
-        print(p.nome, p.bairro)
-else:
-    print('Pessoa não foi encotrada!')
+# Listagem de Pessoas
+try:
+    with db.connection_context():
+        galera = Pessoa.select().order_by(Pessoa.nome)
+        # print(galera.sql())
 
+        if galera.exists():
+            for p in galera:
+                print(p.nome, p.bairro)
+        else:
+            print("Pessoa não foi encotrada!")
+except Exception as e:
+    print(f'Algo deu errado: {e}')
 
-db.close()
+# Alteração de Dados
+try:
+    with db.connection_context():
+        pess = Pessoa.get_by_id(5)
+        pess.nome = "Bárbara"
+        pess.save()
+        print("Registro atualizado com sucesso!")
+except Pessoa.DoesNotExist:
+    print("A pessoa a ser alterada não foi encontrada")
+
+# Exclusão de Dados
+try:
+    with db.connection_context():
+        pess = Pessoa.get_by_id(40)
+        pess.delete_instance()
+        print("Registro apagado com sucesso!")
+except Pessoa.DoesNotExist:
+    print("A pessoa a ser excluida não foi encontrada")
