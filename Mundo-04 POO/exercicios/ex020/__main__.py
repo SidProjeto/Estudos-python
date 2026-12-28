@@ -12,13 +12,12 @@ class Pessoa(peewee.Model):
         table_name = "tab_pessoa"
 
 
-
 try:
     with db.connection_context():
         db.create_tables([Pessoa])
-        print('Tabela criada com sucesso!')
+        print("Tabela criada com sucesso!")
 except Exception as e:
-    print(f'Algo deu errado: {e}')
+    print(f"Algo deu errado: {e}")
 
 # Inclusão de Pessoas
 try:
@@ -26,12 +25,13 @@ try:
         nova, status = Pessoa.get_or_create(nome="André", bairro="Botafogo")
         if status:
             print("Nova pessoa cadastrada com sucesso")
+            
 
         else:
             print("Não consegui cadastrar a pessoa")
 
 except Exception as e:
-    print(f'Algo deu errado: {e}')
+    print(f"Algo deu errado: {e}")
 
 
 # Listagem de Pessoas
@@ -46,7 +46,7 @@ try:
         else:
             print("Pessoa não foi encotrada!")
 except Exception as e:
-    print(f'Algo deu errado: {e}')
+    print(f"Algo deu errado: {e}")
 
 # Alteração de Dados
 try:
